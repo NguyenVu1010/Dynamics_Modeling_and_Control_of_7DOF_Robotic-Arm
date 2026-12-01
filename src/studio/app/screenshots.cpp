@@ -65,4 +65,23 @@ QStringList save_screenshots(QWidget& window, const QString& dir) {
   return ok ? written : QStringList();
 }
 
+QStringList save_tab_screenshots(QWidget& window, const QString& dir) {
+  auto* tabs = window.findChild<QTabWidget*>(QStringLiteral("tabs"));
+  if (tabs == nullptr || !QDir().mkpath(dir)) {
+    return {};
+  }
+  const int tab_before = tabs->currentIndex();
+  QStringList written;
+  bool ok = true;
+  for (int index = 1; index < tabs->count() && ok; ++index) {
+    tabs->setCurrentIndex(index);
+    const QString path =
+        QDir(dir).filePath(QStringLiteral("tab-%1.png").arg(slug(tabs->tabText(index))));
+    ok = grab_to(window, path);
+    written << path;
+  }
+  tabs->setCurrentIndex(tab_before);
+  return ok ? written : QStringList();
+}
+
 }  // namespace cobot::studio

@@ -17,4 +17,9 @@ namespace cobot::studio {
 // directory cannot be created, a file cannot be written or a contract widget is missing.
 QStringList save_screenshots(QWidget& window, const QString& dir);
 
+// Saves a grab of `window` for every tab after Configuration, in tab order, as
+// tab-<title>.png (the title slugged as above: tab-control.png, ...). The selected tab is
+// restored. Returns the written paths; empty on the same failures as save_screenshots.
+QStringList save_tab_screenshots(QWidget& window, const QString& dir);
+
 }  // namespace cobot::studio
