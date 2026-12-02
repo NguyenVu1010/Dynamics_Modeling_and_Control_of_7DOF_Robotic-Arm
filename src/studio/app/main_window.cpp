@@ -915,6 +915,8 @@ QWidget* MainWindow::build_tracking_tab() {
   auto* views = new QSplitter;
   views->addWidget(chart_view_);
   views->addWidget(robot_view_);
+  views->setStretchFactor(0, 3);  // the chart takes the larger share
+  views->setStretchFactor(1, 2);
   right->addWidget(views, 2);
   right->addWidget(table, 1);
   right->addLayout(jobs);

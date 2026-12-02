@@ -134,3 +134,25 @@ QFrame[card="true"] QToolButton[switch="true"]:checked
     border: 1px solid #2563eb;
     color: #ffffff;
 }
+
+/* Lists and tables of the other tabs (run list, verification lists and results): white like the
+ * cards, with a light header instead of Breeze's grey. */
+QAbstractItemView,
+QListView,
+QTreeView,
+QTableView
+{
+    background-color: #ffffff;
+    alternate-background-color: #f6f7f9;
+    border: 1px solid #e3e6eb;
+    border-radius: 7px;
+}
+
+QHeaderView::section
+{
+    background-color: #f6f7f9;
+    border: none;
+    border-bottom: 1px solid #e3e6eb;
+    border-right: 1px solid #eef0f3;
+    padding: 4px 8px;
+}
