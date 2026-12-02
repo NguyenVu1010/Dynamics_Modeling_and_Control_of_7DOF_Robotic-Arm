@@ -73,6 +73,8 @@ constexpr int kColumns = 12;
 constexpr double kMm = 1e-3;          // m per mm
 constexpr double kBig = 1e9;          // spin box bound for catalog limits that are infinite
 constexpr int kGroupListWidth = 200;  // "Timing & comm (12)" without a scroll bar
+constexpr int kChartShare = 600;      // chart : 3D splitter proportion (Tracking tab)
+constexpr int kRobotShare = 400;
 constexpr int kFieldMinWidth = 110;   // px, Run page fields like ParamSpin
 constexpr int kFieldMaxWidth = 170;   // px, omega and HAL timeout like ParamSpin
 constexpr int kSliderMinWidth = 260;  // px
@@ -915,8 +917,10 @@ QWidget* MainWindow::build_tracking_tab() {
   auto* views = new QSplitter;
   views->addWidget(chart_view_);
   views->addWidget(robot_view_);
-  views->setStretchFactor(0, 3);  // the chart takes the larger share
+  // The chart takes 3/5 of the width: the 3D view's size hint would otherwise win at first show.
+  views->setStretchFactor(0, 3);
   views->setStretchFactor(1, 2);
+  views->setSizes({kChartShare, kRobotShare});
   right->addWidget(views, 2);
   right->addWidget(table, 1);
   right->addLayout(jobs);

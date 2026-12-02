@@ -141,7 +141,9 @@ QFrame[card="true"] QToolButton[switch="true"]:checked
  * its specificity and comes later. */
 QAbstractItemView,
 QAbstractItemView[frameShape="6"],
-QAbstractItemView[frameShape="6"]:hover
+QAbstractItemView[frameShape="6"]:hover,
+QGraphicsView[frameShape="6"],
+QGraphicsView[frameShape="6"]:hover
 {
     background-color: #ffffff;
     alternate-background-color: #f6f7f9;
