@@ -136,11 +136,12 @@ QFrame[card="true"] QToolButton[switch="true"]:checked
 }
 
 /* Lists and tables of the other tabs (run list, verification lists and results): white like the
- * cards, with a light header instead of Breeze's grey. */
+ * cards, with a light header instead of Breeze's grey. Breeze paints every StyledPanel frame
+ * (QFrame[frameShape="6"], the default of item views) #bab9b8; the attribute selector here matches
+ * its specificity and comes later. */
 QAbstractItemView,
-QListView,
-QTreeView,
-QTableView
+QAbstractItemView[frameShape="6"],
+QAbstractItemView[frameShape="6"]:hover
 {
     background-color: #ffffff;
     alternate-background-color: #f6f7f9;
