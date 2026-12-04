@@ -38,7 +38,10 @@ constexpr int kGoalDecimals = 7;   // the jog band shows exactly (degrees)
 constexpr int kTraceStride = 10;   // live tip trace: one sample in ten
 constexpr double kGimbal = 1e-9;   // |cos(pitch)| below this: roll folded into yaw
 constexpr std::array<const char*, 6> kAxes = {"x", "y", "z", "rx", "ry", "rz"};
-constexpr int kColumns = 8;  // x y z (mm), roll pitch yaw (deg), duration (s), stop
+constexpr int kColumns = 8;         // x y z (mm), roll pitch yaw (deg), duration (s), stop
+constexpr int kJogWidth = 40;       // the - and + jog buttons
+constexpr int kReadoutWidth = 130;  // current value column
+constexpr int kGoalWidth = 150;     // goal field column
 
 // Roll, pitch, yaw of R = Rz(yaw) Ry(pitch) Rx(roll) (the waypoint file's rpy_deg).
 common::Vec3 rpy_of(const common::Mat3& R) {
@@ -74,6 +77,37 @@ common::Pose pose_of(const std::array<double, 6>& v) {
 
 QString number(double v) {
   return QString::number(v, 'f', 3);
+}
+
+// A current-value display: right aligned, styled apart from the inputs, "—" until a sample.
+QLabel* readout(const QString& name) {
+  auto* l = new QLabel(QString::fromUtf8("—"));
+  l->setObjectName(name);
+  l->setProperty("readout", true);
+  l->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+  l->setMinimumWidth(kReadoutWidth);
+  return l;
+}
+
+// A goal field: typed, not stepped (the jog buttons step), right aligned.
+void plain_goal(QDoubleSpinBox* s) {
+  s->setButtonSymbols(QAbstractSpinBox::NoButtons);
+  s->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+  s->setMinimumWidth(kGoalWidth);
+}
+
+// Column headers over the value, jog and goal columns of a joint or TCP grid.
+void add_headers(
+    QGridLayout* grid, int row, const QString& current, const QString& jog, const QString& goal) {
+  const auto header = [](const QString& text, Qt::Alignment align) {
+    auto* l = new QLabel(text);
+    l->setProperty("columnHeader", true);
+    l->setAlignment(align | Qt::AlignVCenter);
+    return l;
+  };
+  grid->addWidget(header(current, Qt::AlignRight), row, 1);
+  grid->addWidget(header(jog, Qt::AlignHCenter), row, 2, 1, 2);
+  grid->addWidget(header(goal, Qt::AlignRight), row, 4);
 }
 
 }  // namespace
@@ -164,6 +198,7 @@ QPushButton* ControlTab::jog_button(const QString& name,
                                     std::function<void()> start) {
   auto* b = new QPushButton(text);
   b->setObjectName(name);
+  b->setFixedWidth(kJogWidth);
   connect(b, &QPushButton::pressed, this, [this, b, start = std::move(start)] {
     held_ = b;
     jog_ = start;
@@ -184,26 +219,28 @@ QWidget* ControlTab::build_joint_page() {
   auto* page = new QWidget;
   page->setObjectName(QStringLiteral("jointPage"));
   auto* grid = new QGridLayout(page);
+  add_headers(grid, 0, tr("Current"), tr("Jog"), tr("Goal"));
   for (int j = 0; j < kN; ++j) {
+    const int row = j + 1;
     const QString n = QString::number(j + 1);
-    joint_values_[j] = new QLabel;
-    joint_values_[j]->setObjectName(QStringLiteral("jointValue_") + n);
+    joint_values_[j] = readout(QStringLiteral("jointValue_") + n);
     joint_goals_[j] = new QDoubleSpinBox;
     joint_goals_[j]->setObjectName(QStringLiteral("jointGoal_") + n);
     joint_goals_[j]->setDecimals(kGoalDecimals);
     joint_goals_[j]->setRange(-180.0, 180.0);
     joint_goals_[j]->setSuffix(tr(" deg"));
-    grid->addWidget(new QLabel(tr("J%1").arg(j + 1)), j, 0);
-    grid->addWidget(joint_values_[j], j, 1);
+    plain_goal(joint_goals_[j]);
+    grid->addWidget(new QLabel(tr("J%1").arg(j + 1)), row, 0);
+    grid->addWidget(joint_values_[j], row, 1);
     for (const int dir : {-1, 1}) {
       grid->addWidget(
           jog_button((dir < 0 ? QStringLiteral("jogMinus_") : QStringLiteral("jogPlus_")) + n,
                      dir < 0 ? QStringLiteral("-") : QStringLiteral("+"),
                      [this, j, dir] { client_.jog_joint(j, dir, speed()); }),
-          j,
+          row,
           dir < 0 ? 2 : 3);
     }
-    grid->addWidget(joint_goals_[j], j, 4);
+    grid->addWidget(joint_goals_[j], row, 4);
   }
   auto* copy = new QPushButton(tr("Copy current"));
   copy->setObjectName(QStringLiteral("copyJointButton"));
@@ -224,9 +261,10 @@ QWidget* ControlTab::build_joint_page() {
     sent(client_.move_joint(q, speed()), tr("move_joint"));
   });
   motion_.push_back(go);
-  grid->addWidget(copy, kN, 0, 1, 2);
-  grid->addWidget(go, kN, 2, 1, 3);
-  grid->setRowStretch(kN + 1, 1);
+  grid->addWidget(copy, kN + 1, 0, 1, 2);
+  grid->addWidget(go, kN + 1, 2, 1, 3);
+  grid->setRowStretch(kN + 2, 1);
+  grid->setColumnStretch(5, 1);
   return page;
 }
 
@@ -239,16 +277,17 @@ QWidget* ControlTab::build_tcp_page() {
   frame_->addItems({tr("Base"), tr("Tool")});
   grid->addWidget(new QLabel(tr("Frame")), 0, 0);
   grid->addWidget(frame_, 0, 1, 1, 2);
+  add_headers(grid, 1, tr("Current"), tr("Jog"), tr("Goal"));
   for (std::size_t a = 0; a < kAxes.size(); ++a) {
-    const int row = static_cast<int>(a) + 1;
+    const int row = static_cast<int>(a) + 2;
     const QString n = QString::fromLatin1(kAxes[a]);
-    tcp_values_[a] = new QLabel;
-    tcp_values_[a]->setObjectName(QStringLiteral("tcpValue_") + n);
+    tcp_values_[a] = readout(QStringLiteral("tcpValue_") + n);
     tcp_goals_[a] = new QDoubleSpinBox;
     tcp_goals_[a]->setObjectName(QStringLiteral("tcpGoal_") + n);
     tcp_goals_[a]->setDecimals(4);
     tcp_goals_[a]->setRange(a < 3 ? -5000.0 : -360.0, a < 3 ? 5000.0 : 360.0);
     tcp_goals_[a]->setSuffix(a < 3 ? tr(" mm") : tr(" deg"));
+    plain_goal(tcp_goals_[a]);
     grid->addWidget(new QLabel(n), row, 0);
     grid->addWidget(tcp_values_[a], row, 1);
     const auto axis = static_cast<pipeline::JogAxis>(a);
@@ -286,9 +325,10 @@ QWidget* ControlTab::build_tcp_page() {
     sent(client_.move_tcp(pose_of(v), speed()), tr("move_tcp"));
   });
   motion_.push_back(go);
-  grid->addWidget(copy, 7, 0, 1, 2);
-  grid->addWidget(go, 7, 2, 1, 3);
-  grid->setRowStretch(8, 1);
+  grid->addWidget(copy, 8, 0, 1, 2);
+  grid->addWidget(go, 8, 2, 1, 3);
+  grid->setRowStretch(9, 1);
+  grid->setColumnStretch(5, 1);
   return page;
 }
 

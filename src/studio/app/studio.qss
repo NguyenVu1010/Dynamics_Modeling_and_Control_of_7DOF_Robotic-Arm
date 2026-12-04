@@ -1,6 +1,6 @@
 /* Project rules of cobot_studio, applied after the Breeze light sheet (studio config UI design
  * 3.5). The widgets opt in through dynamic properties: card, changed, primary, hint, keyName,
- * switch (a bool switch, ParamCard). */
+ * switch (a bool switch, ParamCard), readout and columnHeader (Control tab). */
 
 QFrame[card="true"]
 {
@@ -158,4 +158,18 @@ QHeaderView::section
     border-bottom: 1px solid #e3e6eb;
     border-right: 1px solid #eef0f3;
     padding: 4px 8px;
+}
+
+/* Control tab: current-value readouts read as displays, not inputs; column headers are quiet. */
+QLabel[readout="true"]
+{
+    color: #1d2433;
+    font-weight: 600;
+    padding-right: 6px;
+}
+
+QLabel[columnHeader="true"]
+{
+    color: #6b7385;
+    padding-right: 6px;
 }
