@@ -935,12 +935,12 @@ void MainWindow::select_base(int index) {
     return;
   }
   const BasePair& pair = pairs_.at(static_cast<std::size_t>(index));
-  if (!config_.overrides.empty() && pair.name != config_.base.name &&
-      QMessageBox::question(this,
-                            tr("Discard changes"),
-                            tr("Switching the base pair discards %n change(s).",
-                               "",
-                               static_cast<int>(config_.overrides.size()))) != QMessageBox::Yes) {
+  const std::size_t changes = config_.overrides.size();
+  const QString prompt = changes == 1
+                             ? tr("Switching the base pair discards 1 change.")
+                             : tr("Switching the base pair discards %1 changes.").arg(changes);
+  if (changes != 0 && pair.name != config_.base.name &&
+      QMessageBox::question(this, tr("Discard changes"), prompt) != QMessageBox::Yes) {
     refresh_fields();  // back to the current base in the combo
     return;
   }
