@@ -82,6 +82,8 @@ QTableWidget* table(const char* name, const QStringList& headers) {
   for (QHeaderView* h : {t->horizontalHeader(), t->verticalHeader()}) {
     h->setEditTriggers(QAbstractItemView::NoEditTriggers);
   }
+  // Columns as wide as their header or cells, the last one takes the rest.
+  t->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
   t->horizontalHeader()->setStretchLastSection(true);
   return t;
 }
