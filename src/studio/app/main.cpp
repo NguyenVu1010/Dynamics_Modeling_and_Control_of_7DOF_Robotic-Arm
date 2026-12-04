@@ -12,8 +12,8 @@
 // cobot_studio [--config-dir <dir>] [--work-dir <dir>] [--bridge <name>] [--screenshot-dir <dir>]
 // [--base <pair>]
 // (feature studio-app, ADR-021; --bridge: feature studio-control, region /cobot_<name>;
-// --screenshot-dir: feature studio-shots, saves the Configuration pages as PNG and exits, works
-// with QT_QPA_PLATFORM=offscreen).
+// --screenshot-dir: feature studio-shots, saves the Configuration pages and the other tabs as PNG
+// and exits, works with QT_QPA_PLATFORM=offscreen).
 int main(int argc, char** argv) {
   QApplication app(argc, argv);
   QApplication::setApplicationName(QStringLiteral("cobot_studio"));
@@ -43,7 +43,8 @@ int main(int argc, char** argv) {
   parser.addOption(bridge);
   const QCommandLineOption screenshot_dir(
       QStringLiteral("screenshot-dir"),
-      QApplication::tr("Save the Configuration pages as PNG files into <dir> and exit."),
+      QApplication::tr(
+          "Save the Configuration pages and the other tabs as PNG files into <dir> and exit."),
       QStringLiteral("dir"));
   parser.addOption(screenshot_dir);
   const QCommandLineOption base(
@@ -69,7 +70,14 @@ int main(int argc, char** argv) {
     constexpr int kShotHeight = 900;
     window.resize(kShotWidth, kShotHeight);
     window.show();
-    const QStringList files = cobot::studio::save_screenshots(window, parser.value(screenshot_dir));
+    QStringList files = cobot::studio::save_screenshots(window, parser.value(screenshot_dir));
+    const QStringList tab_files =
+        cobot::studio::save_tab_screenshots(window, parser.value(screenshot_dir));
+    if (files.isEmpty() || tab_files.isEmpty()) {
+      files.clear();
+    } else {
+      files << tab_files;
+    }
     for (const QString& f : files) {
       std::fprintf(stdout, "%s\n", qPrintable(f));
     }

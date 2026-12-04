@@ -1,5 +1,5 @@
 name: studio-shots
-# Screenshots of the cobot_studio Configuration tab and the cobot_studio binary as artifacts
+# Screenshots of the cobot_studio tabs and the cobot_studio binary as artifacts
 # (feature studio-shots), so the docs images and a runnable studio come from CI instead of a local
 # build. Not a required check. The binary is built on ubuntu-24.04 and links the system Qt5:
 # run it on Ubuntu 24.04 (WSL included) after `apt install qtbase5-dev libqt5charts5-dev

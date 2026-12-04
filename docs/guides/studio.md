@@ -72,7 +72,8 @@ follows the design `docs/design/2026-11-10-studio-config-ui-design.md`.
 
 The `studio-shots` workflow runs on studio changes (pull requests and `main`) and on demand. It
 uploads two artifacts:
-- `studio-shots`: one PNG per page plus the noise ×2 view, on `budget_xarm7`;
+- `studio-shots`: one PNG per Configuration page, the noise ×2 view and one PNG per other tab
+  (`tab-control.png`, `tab-tracking.png`, `tab-verification.png`), on `budget_xarm7`;
 - `cobot_studio-ubuntu-24.04-x86_64`: the binary.
 
 ```bash
